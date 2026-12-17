@@ -21,9 +21,9 @@ import { createWebAudioSynth } from './audio/WebAudioSynth.js';
 async function initApp() {
   const container = document.getElementById('canvas-container');
 
-  // -------------------------------------------------------------------------
-  // 1. THREE.JS SCENE, RENDERER & ACES FILMIC + UNREAL BLOOM POST-PROCESSING
-  // -------------------------------------------------------------------------
+  
+  
+  
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x181312);
   scene.fog = new THREE.FogExp2(0x181312, 0.018);
@@ -31,7 +31,7 @@ async function initApp() {
   const camera = new THREE.PerspectiveCamera(
     54,
     window.innerWidth / window.innerHeight,
-    0.002, // 2mm near plane for 1:87 HO micro-scale closeups!
+    0.002, 
     12.0
   );
 
@@ -44,8 +44,8 @@ async function initApp() {
   const isScreenshotUrl = urlParams.get('screenshot') === '1';
   const isScreenshotMode = isScreenshotUrl;
 
-  // Immediately initialize Welcome Button warmup state & grab keyboard focus into the iframe
-  // so pressing Enter never triggers a parent-frame toolbar Reload button or flashes prematurely
+  
+  
   const earlyBtnWelcomeStart = document.getElementById('btn-welcome-start');
   const earlyWelcomeStartText = document.getElementById('welcome-start-text');
   const earlyWelcomeEnterKbd = document.getElementById('welcome-enter-kbd');
@@ -59,7 +59,7 @@ async function initApp() {
       window.focus();
       earlyBtnWelcomeStart.focus({ preventScroll: true });
     } catch (_e) {
-      // Ignore cross-origin focus restrictions
+      
     }
   }
 
@@ -71,7 +71,7 @@ async function initApp() {
   renderer.toneMappingExposure = 0.68 + 0.08 * 1.15;
   container.appendChild(renderer.domElement);
 
-  // Subtle 1-time PMREM studio environment so dark metallic/satin surfaces (monitor, BoYata, G915) have crisp reflections
+  
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.08;
@@ -97,12 +97,12 @@ async function initApp() {
     this.materialBokeh.uniforms['aspect'].value = width / height;
   };
 
-  // Single-pass hardware-depth BokehPass with a 25-tap Golden-Angle Vogel Spiral disc kernel:
-  // - Reads hardware DepthTexture directly (DEPTH_PACKING = 0 -> zero MeshDepthMaterial geometry pass)
-  // - Single render target pass (no extra downsample pass or dual-sampler branching)
-  // - Uniform disc coverage at 40% fewer texture fetches than the stock 41-tap concentric ring shader
+  
+  
+  
+  
   bokehPass.materialBokeh.defines.DEPTH_PACKING = 0;
-  bokehPass.materialBokeh.fragmentShader = /* glsl */ `
+  bokehPass.materialBokeh.fragmentShader =  `
     #include <common>
     varying vec2 vUv;
     uniform sampler2D tColor;
@@ -186,9 +186,9 @@ async function initApp() {
 
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    0.06, // strength (crisp glow for night scene LEDs, cyan mousepad & under-track strips)
-    0.22, // radius
-    1.15  // threshold (only HDR embers/LEDs > 1.15 bloom — prevents white helmet halo!)
+    0.06, 
+    0.22, 
+    1.15  
   );
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
@@ -206,9 +206,9 @@ async function initApp() {
   orbitControls.target.set(0.0, 0.075, -0.03);
   orbitControls.enabled = false;
 
-  // -------------------------------------------------------------------------
-  // 2. FETCH MANIFEST & 720-SAMPLE C2 PERIODIC TRACK SPLINE JSON
-  // -------------------------------------------------------------------------
+  
+  
+  
   const [manifestRes, splineRes] = await Promise.all([
     fetch('/assets/data/desk_manifest.json'),
     fetch('/assets/data/track_spline.json'),
@@ -216,15 +216,15 @@ async function initApp() {
   const manifest = await manifestRes.json();
   const splineData = await splineRes.json();
 
-  // Sector lookup map
+  
   const sectorNames = {};
   for (const sec of splineData.sectors || []) {
     sectorNames[sec.id] = sec.name;
   }
 
-  // -------------------------------------------------------------------------
-  // 3. BUILD WARM NIGHT-TIME ATMOSPHERE, DESK MONUMENTS, COASTER TRACK, 1:87 KART & BEDROOM
-  // -------------------------------------------------------------------------
+  
+  
+  
   const settings = {
     sunIntensity: 0.0,
     sunbeamIntensity: 0.0,
@@ -261,10 +261,10 @@ async function initApp() {
   microKart.kartRoot.scale.setScalar(0.38);
   scene.add(microKart.kartRoot);
 
-  // Dedicated post-Bokeh scene for 3D Drift & Boost Sparks so airborne sparks
-  // flying off the edge of the track in front of distant background walls use
-  // their OWN 3D view-space depth (mvPosition.z) rather than being blurred by
-  // the background wall's depth in readBuffer.depthTexture!
+  
+  
+  
+  
   const sparkScene = new THREE.Scene();
   sparkScene.add(microKart.sparkPoints);
 
@@ -280,10 +280,10 @@ async function initApp() {
     microKart.kartRoot.scale.setScalar(targetScale);
   }
 
-  // ZERO-GEOMETRY-PASS BOKEHPASS RENDER:
-  // Because RenderPass already renders the opaque scene with a hardware DepthTexture attached to
-  // readBuffer.depthTexture (and transparent sunbeams/dust/sparks/AO decals have depthWrite: false),
-  // BokehPass reads readBuffer.depthTexture directly without re-rendering any 3D meshes!
+  
+  
+  
+  
   const renderBokehFullscreenQuad = (pass, rendererArg, mat) => {
     const fsQuad = pass._fsQuad || pass.fsQuad;
     if (fsQuad) {
@@ -295,7 +295,7 @@ async function initApp() {
     }
   };
 
-  bokehPass.render = function (rendererArg, writeBuffer, readBuffer /*, deltaTime, maskActive */) {
+  bokehPass.render = function (rendererArg, writeBuffer, readBuffer ) {
     this.uniforms['tColor'].value = readBuffer.texture;
     this.uniforms['tDepth'].value = readBuffer.depthTexture;
     this.uniforms['nearClip'].value = this.camera.near;
@@ -329,7 +329,7 @@ async function initApp() {
     }
   };
 
-  // Helper to free GPU geometry buffers of hidden procedural fallback groups once a GLB replaces them
+  
   function disposeGroupGeometries(group) {
     if (!group) return;
     group.traverse((child) => {
@@ -339,7 +339,7 @@ async function initApp() {
     });
   }
 
-  // Optional GLB Loader (Hybrid Architecture: seamlessly loads GLBs if/when present)
+  
   const gltfLoader = new GLTFLoader();
   const loadedGlbStatus = {
     desk: false,
@@ -357,10 +357,10 @@ async function initApp() {
   glbContainerGroup.name = 'LoadedGLBAssetsGroup';
   scene.add(glbContainerGroup);
 
-  // Bedroom furniture nodes (NeatUpholsteredBed, BoucleDeskChair, WalnutDresserAndGemini4Vignette,
-  // BedroomDoorAndThermostat) are kept visible in ALL camera modes (1..8) with Three.js frustum culling
-  // enabled so the bed, chair, dresser, and door are always visible when the kart turns toward them in
-  // 1P Views 1 & 2, while only inside-volume GodRayCurtain planes are hidden in 1P.
+  
+  
+  
+  
   const highPolyRoomFurnitureNodes = [];
 
   function sync1PRoomAndCurtainVisibility(mode) {
@@ -396,7 +396,7 @@ async function initApp() {
     }
   }
 
-  let activeCameraMode = 1; // Default: 1:150 Low Chase Cam
+  let activeCameraMode = 1; 
   let glbPollInterval = null;
   const settledGlbStatus = {
     desk: false,
@@ -442,7 +442,7 @@ async function initApp() {
       try {
         renderer.initTexture(tex);
       } catch (_e) {
-        // Ignore fallback texture init warnings
+        
       }
     }
   }
@@ -467,12 +467,8 @@ async function initApp() {
     });
   }
 
-  /**
-   * Forces WebGL to upload all textures, vertex/index buffers (VBOs/IBOs), and compile + link
-   * all active shader variants across all 360° sectors of the desk & room using a single
-   * lightweight 64x64 off-screen render pass with frustum culling temporarily disabled.
-   * Restores 100.0% of scene/camera state so Lap 1 has zero stutters and zero GPU spike.
-   */
+  
+
   function warmUpSceneOnGpu() {
     if (isScreenshotMode) return;
     let warmupTarget = null;
@@ -481,8 +477,8 @@ async function initApp() {
         tryInitTex(scene.environment);
       }
 
-      // Temporarily reveal race-time dynamic meshes (F1 start light pods, boost exhaust cones,
-      // drift/boost sparks) so their shaders & VBOs are resident before Lap 1 begins
+      
+      
       const prevSparkVis = microKart.sparkPoints ? microKart.sparkPoints.visible : true;
       if (microKart.sparkPoints) {
         microKart.sparkPoints.visible = true;
@@ -550,8 +546,8 @@ async function initApp() {
       if (atmosphere.lampKeyLight) atmosphere.lampKeyLight.shadow.needsUpdate = false;
       if (atmosphere.sunLight) atmosphere.sunLight.shadow.needsUpdate = false;
 
-      // Single 64x64 off-screen draw pass with frustumCulled=false compiles all visible shaders
-      // and uploads all VBOs/IBOs across 360° with negligible fragment cost
+      
+      
       warmupTarget = new THREE.WebGLRenderTarget(64, 64);
       renderer.setRenderTarget(warmupTarget);
       renderer.autoClear = true;
@@ -575,7 +571,7 @@ async function initApp() {
         sMat.uniforms.tSceneDepth.value = prevDepthTex;
       }
 
-      // Restore all saved states so the visible scene is 100.0% untouched
+      
       for (const [obj, wasCulled] of savedFrustumCulled.entries()) {
         obj.frustumCulled = wasCulled;
       }
@@ -679,7 +675,7 @@ async function initApp() {
         }
       }
       if (isCircuitReady) {
-        // If the user started early before this GLB settled, warm up the newly added GLB now
+        
         warmUpSceneOnGpu();
       } else {
         checkCircuitReady();
@@ -780,10 +776,10 @@ async function initApp() {
   }
 
   checkAndLoadGlbModels();
-  // Poll gently until all 4 GLBs are loaded
+  
   glbPollInterval = setInterval(checkAndLoadGlbModels, 10000);
 
-  // Generous safety fallback only if a network request genuinely stalls
+  
   setTimeout(() => {
     if (!isCircuitReady) {
       settledGlbStatus.desk = true;
@@ -794,9 +790,9 @@ async function initApp() {
     }
   }, 15000);
 
-  // -------------------------------------------------------------------------
-  // 4. INITIALIZE RAPIER3D WORLD & 60FPS BANKED COASTER VEHICLE CONTROLLER
-  // -------------------------------------------------------------------------
+  
+  
+  
   const physics = await createKartPhysicsController(
     splineData,
     manifest,
@@ -816,9 +812,9 @@ async function initApp() {
     });
   }
 
-  // -------------------------------------------------------------------------
-  // 5. CAMERA MODES (1-4, WITH 6 ALIAS -> 4) & SMOOTH CHASE / POV / DIORAMA / HELI INTERPOLATION
-  // -------------------------------------------------------------------------
+  
+  
+  
   const initSt = physics.state;
   const camCurrentPos = initSt.position
     .clone()
@@ -843,34 +839,34 @@ async function initApp() {
   const camButtons = document.querySelectorAll('.cam-pill');
   let coursePanElapsed = 0.0;
 
-  // -------------------------------------------------------------------------
-  // CINEMATIC COURSE PAN (MODE 6, HOTKEY 6) — C2-SMOOTH 64-SAMPLE CRANE LOOP
-  // -------------------------------------------------------------------------
-  // 8 wide, graceful cinema crane waypoints staying 100% inside obstacle-free airspace
-  // (Z >= +0.058m across the middle of the desk and high above the side monuments)
+  
+  
+  
+  
+  
   const rawCoursePanPos = [
-    new THREE.Vector3(-0.08, 0.125, 0.295), // 0: Front Keyboard Viaduct & Start/Finish Grid
-    new THREE.Vector3(-0.34, 0.165, 0.245), // 1: Sweeping West past the G915 Keyboard
-    new THREE.Vector3(-0.44, 0.235, 0.125), // 2: Ascending smoothly in front of BoYata Laptop Stand
-    new THREE.Vector3(-0.28, 0.255, 0.060), // 3: High open airspace framing BoYata & Ginger Cat Helix
-    new THREE.Vector3( 0.00, 0.245, 0.058), // 4: Center-high crane sweep framing Cat Helix & Blue Mic
-    new THREE.Vector3( 0.28, 0.255, 0.065), // 5: High open airspace framing White Lamp 360° Corkscrew
-    new THREE.Vector3( 0.44, 0.205, 0.165), // 6: Descending gracefully around the outer Lamp Spiral
-    new THREE.Vector3( 0.26, 0.145, 0.275), // 7: Sweeping around the Razer Mousepad C-Turn back to Start
+    new THREE.Vector3(-0.08, 0.125, 0.295), 
+    new THREE.Vector3(-0.34, 0.165, 0.245), 
+    new THREE.Vector3(-0.44, 0.235, 0.125), 
+    new THREE.Vector3(-0.28, 0.255, 0.060), 
+    new THREE.Vector3( 0.00, 0.245, 0.058), 
+    new THREE.Vector3( 0.28, 0.255, 0.065), 
+    new THREE.Vector3( 0.44, 0.205, 0.165), 
+    new THREE.Vector3( 0.26, 0.145, 0.275), 
   ];
   const rawCoursePanLook = [
-    new THREE.Vector3(-0.12, 0.035, 0.145), // 0: Start/Finish Gantry & Keyboard Viaduct
-    new THREE.Vector3(-0.30, 0.085, 0.045), // 1: Sector 1 BoYata Climb
-    new THREE.Vector3(-0.32, 0.135, -0.055), // 2: BoYata Laptop Stand Summit
-    new THREE.Vector3(-0.16, 0.105, -0.115), // 3: Giant Ginger Cat 360° Helix
-    new THREE.Vector3(-0.01, 0.105, -0.110), // 4: Glowing Blue Microphone Valley
-    new THREE.Vector3( 0.23, 0.125, -0.125), // 5: White Key-Light Lamp 360° Corkscrew
-    new THREE.Vector3( 0.31, 0.055, 0.065), // 6: Lamp Exit Ramp to Mousepad
-    new THREE.Vector3( 0.18, 0.032, 0.145), // 7: Gaming Mouse C-Turn & Front Straight
+    new THREE.Vector3(-0.12, 0.035, 0.145), 
+    new THREE.Vector3(-0.30, 0.085, 0.045), 
+    new THREE.Vector3(-0.32, 0.135, -0.055), 
+    new THREE.Vector3(-0.16, 0.105, -0.115), 
+    new THREE.Vector3(-0.01, 0.105, -0.110), 
+    new THREE.Vector3( 0.23, 0.125, -0.125), 
+    new THREE.Vector3( 0.31, 0.055, 0.065), 
+    new THREE.Vector3( 0.18, 0.032, 0.145), 
   ];
 
-  // Sample closed CatmullRomCurve3 at 64 uniform periodic points and apply 4 passes of circular
-  // [0.25, 0.5, 0.25] Gaussian smoothing so the camera path has zero curvature spikes or kinks.
+  
+  
   function buildSmoothedClosedCatmullCurve(rawWaypoints, sampleCount = 64, passes = 4) {
     const baseCurve = new THREE.CatmullRomCurve3(rawWaypoints, true, 'centripetal', 0.5);
     let pts = [];
@@ -901,7 +897,7 @@ async function initApp() {
   const _camDesiredLook = new THREE.Vector3();
   const _camBlendedUp = new THREE.Vector3();
 
-  // Initialize 1P room & curtain visibility for default Mode 1
+  
   sync1PRoomAndCurtainVisibility(activeCameraMode);
 
   function setCameraMode(rawMode) {
@@ -950,7 +946,7 @@ async function initApp() {
     if (hudLapWidget) hudLapWidget.classList.toggle('hidden', hideRacingHud);
 
     if (mode === 4) {
-      // Mode 4: Helicopter Cam (Obstacle-Free Keyboard Heli 2 — Kart-Locked Aerial Heli in 100% obstacle-free front-upper airspace)
+      
       orbitControls.enabled = false;
       camCurrentPos.set(0.08, 0.255, 0.305);
       camCurrentLookAt.copy(physics.state.position);
@@ -959,7 +955,7 @@ async function initApp() {
       camera.position.copy(camCurrentPos);
       camera.lookAt(camCurrentLookAt);
     } else if (mode === 9) {
-      // Mode 9: Smooth Keyboard Helicopter Cam — Spins over the Logitech G915 Keyboard in 100% obstacle-free airspace
+      
       orbitControls.enabled = false;
       camCurrentPos.set(-0.12 + 0.175, 0.235, 0.255);
       camCurrentLookAt.set(-0.02, 0.075, -0.055);
@@ -968,7 +964,7 @@ async function initApp() {
       camera.position.copy(camCurrentPos);
       camera.lookAt(camCurrentLookAt);
     } else if (mode === 3) {
-      // Mode 3: Full Desk Diorama Cam (1.0mm near plane so zooming right into the road never clips!)
+      
       orbitControls.enabled = true;
       orbitControls.minDistance = 0.003;
       orbitControls.maxDistance = 3.2;
@@ -977,7 +973,7 @@ async function initApp() {
       orbitControls.target.set(0.0, 0.075, -0.045);
       orbitControls.update();
     } else if (mode === 5) {
-      // Mode 5: Free Orbit & Chair/Bed Inspector Cam (Matches V5.5 Chair & Bed Close-Up!)
+      
       orbitControls.enabled = true;
       orbitControls.maxDistance = 3.8;
       camera.up.set(0, 1, 0);
@@ -987,7 +983,7 @@ async function initApp() {
       camCurrentPos.copy(camera.position);
       camCurrentLookAt.copy(orbitControls.target);
     } else if (mode === 7) {
-      // Mode 7: Room Panorama Cam (V5.5 Wide North-West corner overview capturing Grey Bed + Organic Duvet, Desk + Coaster Track, Smooth Bouclé Chair, 3D Rectangular Wardrobe, and South Wall Walnut Cabinet + Door)
+      
       orbitControls.enabled = true;
       orbitControls.maxDistance = 3.8;
       camera.up.set(0, 1, 0);
@@ -997,9 +993,9 @@ async function initApp() {
       camCurrentPos.copy(camera.position);
       camCurrentLookAt.copy(orbitControls.target);
     } else if (mode === 8) {
-      // Mode 8: Monitor High Scores Cam — Faces the turned-on LG 27" computer
-      // monitor screen straight-on with full OrbitControls pan/orbit/zoom
-      // enabled just like Mode 3!
+      
+      
+      
       orbitControls.enabled = true;
       orbitControls.minDistance = 0.003;
       orbitControls.maxDistance = 3.2;
@@ -1044,7 +1040,7 @@ async function initApp() {
       return;
     }
 
-    // Reconcile OS-swallowed modifier keyups (e.g. after macOS Cmd+Shift+3 screenshot shortcut)
+    
     if (!e.metaKey) {
       heldNonDigitKeys.delete('MetaLeft');
       heldNonDigitKeys.delete('MetaRight');
@@ -1062,7 +1058,7 @@ async function initApp() {
       heldNonDigitKeys.delete('AltRight');
     }
 
-    // Only switch cameras when keys 1, 2, 3, 4 (or 6 alias -> 4) are pressed in complete isolation
+    
     if (
       e.metaKey ||
       e.ctrlKey ||
@@ -1096,7 +1092,7 @@ async function initApp() {
       orbitControls.maxDistance = 3.8;
       camera.up.set(0, 1, 0);
       orbitControls.update();
-      // Clamp OrbitControls camera position inside the V5.5 bedroom walls and outside the 3D wardrobe box
+      
       camera.position.x = THREE.MathUtils.clamp(camera.position.x, -2.02, 1.28);
       camera.position.y = THREE.MathUtils.clamp(camera.position.y, -0.64, 1.65);
       camera.position.z = THREE.MathUtils.clamp(camera.position.z, -0.30, 2.48);
@@ -1109,13 +1105,13 @@ async function initApp() {
     }
 
     if (activeCameraMode === 4 || activeCameraMode === 6) {
-      // Mode 4 (and alias 6): Smooth Keyboard Helicopter Cam 2 —
-      // 1) NEVER loses sight of the car (keeps camera Z >= 0.268m strictly in front of the frontmost
-      //    track straightaway Z = 0.255m so the kart never passes behind/under the lens, and locks
-      //    lookAt 78% onto st.position so the kart stays centered inside the frame on every turn).
-      // 2) NEVER collides with objects (flies inside the 100% obstacle-free front-upper airspace
-      //    X in [-0.26m, +0.24m], Y in [0.248m, 0.285m], Z in [+0.268m, +0.360m], high above the
-      //    keyboard/mousepad/cat and well in front of the LG monitor and mic stand).
+      
+      
+      
+      
+      
+      
+      
       const heliAngle = elapsedTime * 0.34;
       const desiredX = THREE.MathUtils.clamp(
         -0.04 + st.position.x * 0.38 + Math.cos(heliAngle) * 0.13,
@@ -1133,8 +1129,8 @@ async function initApp() {
       );
       _camDesiredPos.set(desiredX, desiredY, desiredZ);
 
-      // Lock lookAt 78% onto the kart's live 3D position so we never lose sight of the car
-      // at the far left (books/lamp) or far right (cat helix) extremes of the track
+      
+      
       _camDesiredLook.set(
         THREE.MathUtils.lerp(-0.015, st.position.x, 0.78),
         THREE.MathUtils.lerp(0.072, st.position.y + 0.01, 0.78),
@@ -1151,8 +1147,8 @@ async function initApp() {
       return;
     }
 
-    // Compute kart-anchored forward unit vector directly from C2-smoothed st.tangent + 40% of st.headingYaw
-    // (both already smoothed in KartPhysicsController.js) so the camera and kart have ZERO phase desync!
+    
+    
     _camTargetForward
       .copy(st.tangent)
       .applyAxisAngle(st.normal, (st.headingYaw || 0.0) * 0.40)
@@ -1163,7 +1159,7 @@ async function initApp() {
     if (carViewMode) {
       const stRight = _camDesiredPos.crossVectors(camForward, st.normal).normalize();
       if (carViewMode === 'front') {
-        // Front 3/4 macro inspection of the front hood ("4" decal, headlamps, white helmet & sleek wedge nose)
+        
         _camDesiredPos
           .copy(st.position)
           .addScaledVector(camForward, 0.0155)
@@ -1174,7 +1170,7 @@ async function initApp() {
           .addScaledVector(camForward, 0.0005)
           .addScaledVector(st.normal, 0.0028);
       } else if (carViewMode === 'rear') {
-        // Rear 3/4 macro inspection of the twin-cylinder rear engine bay, dual chrome tailpipes, rear wing & LED backlights
+        
         _camDesiredPos
           .copy(st.position)
           .addScaledVector(camForward, -0.0145)
@@ -1185,7 +1181,7 @@ async function initApp() {
           .addScaledVector(camForward, -0.0012)
           .addScaledVector(st.normal, 0.0030);
       } else {
-        // Side-front profile
+        
         _camDesiredPos
           .copy(st.position)
           .addScaledVector(camForward, 0.0110)
@@ -1201,7 +1197,7 @@ async function initApp() {
       return;
     }
 
-    // Subtle 1P guardrail impact camera shake (±0.8mm decayed over 0.18s)
+    
     let shakeRight = 0.0;
     let shakeUp = 0.0;
     if (camShakeTimer > 0.0 && !isScreenshotMode) {
@@ -1212,8 +1208,8 @@ async function initApp() {
     }
 
     if (activeCameraMode === 1) {
-      // 1:150 N-Scale Low Chase Cam (0.38x kart scale, slightly less zoomed in at 15.4mm behind, 7.4mm above,
-      // looking 24mm ahead and 3.0mm up with 41.5° FOV)
+      
+      
       _camDesiredPos
         .copy(st.position)
         .addScaledVector(camForward, -0.0154)
@@ -1243,8 +1239,8 @@ async function initApp() {
       camera.position.copy(_camDesiredPos);
       camera.lookAt(_camDesiredLook);
     } else if (activeCameraMode === 2) {
-      // 1:150 N-Scale Pure Road Cockpit POV Cam (41.5° FOV, positioned at +2.2mm forward in front of the helmet visor
-      // and 3.4mm above track surface, looking 32mm ahead and 2.6mm up — kart mesh hidden so only the road is visible!)
+      
+      
       _camDesiredPos
         .copy(st.position)
         .addScaledVector(camForward, 0.0022)
@@ -1269,9 +1265,9 @@ async function initApp() {
       camera.position.copy(_camDesiredPos);
       camera.lookAt(_camDesiredLook);
     } else if (activeCameraMode === 9) {
-      // Mode 9: Smooth Keyboard Helicopter Cam — Spins smoothly in obstacle-free airspace
-      // over the Logitech G915 Keyboard (Z in [+0.18m, +0.33m], X in [-0.295m, +0.055m], Y ~ 0.235m),
-      // 100% clear of the LG Monitor Screen (Z < -0.16m) and Microphone Stand (Z < -0.045m)!
+      
+      
+      
       const heliAngle = elapsedTime * 0.36;
       const kbCenterX = -0.12;
       const kbCenterZ = 0.255;
@@ -1282,7 +1278,7 @@ async function initApp() {
         0.235 + Math.sin(heliAngle * 2.0) * 0.012,
         kbCenterZ + Math.sin(heliAngle) * radiusZ
       );
-      // Smoothly frame the keyboard, central coaster track, and moving kart without pitching into the numpad
+      
       _camDesiredLook.set(
         THREE.MathUtils.lerp(-0.02, st.position.x, 0.34),
         THREE.MathUtils.lerp(0.075, st.position.y + 0.012, 0.34),
@@ -1298,11 +1294,11 @@ async function initApp() {
     }
   }
 
-  // -------------------------------------------------------------------------
-  // 6. HUD TELEMETRY BINDINGS, TWEAKER CONTROLS & 2D SPLINE RADAR
-  // -------------------------------------------------------------------------
+  
+  
+  
 
-  // Autopilot & Audio buttons
+  
   const btnAutopilot = document.getElementById('btn-toggle-autopilot');
   const txtAutopilot = document.getElementById('autopilot-btn-text');
   const elDriveMode = document.getElementById('hud-drive-mode');
@@ -1385,7 +1381,7 @@ async function initApp() {
     });
   }
 
-  // Sector Teleport Buttons (①-⑥)
+  
   document.querySelectorAll('.tp-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const sec = Number(btn.dataset.sector);
@@ -1393,7 +1389,7 @@ async function initApp() {
     });
   });
 
-  // Collapsible Top-Right Settings Popover
+  
   const btnSettingsCog = document.getElementById('btn-settings-cog');
   const settingsPopover = document.getElementById('settings-popover');
   if (settingsPopover) {
@@ -1417,7 +1413,7 @@ async function initApp() {
     });
   }
 
-  // Tweaker Sliders
+  
   const sliderSun = document.getElementById('slider-sunbeams');
   const valSun = document.getElementById('val-sunbeams');
   if (sliderSun) {
@@ -1595,7 +1591,7 @@ async function initApp() {
     });
   }
 
-  // Initialize Sleek Angled 18-Segment Speedometer Bar (6 left-riser ticks + 12 upper-bar ticks)
+  
   const ticksGroup = document.getElementById('speedo-ticks-group');
   const speedoCasing = document.getElementById('speedo-bar-casing');
   const speedoSegEls = [];
@@ -1621,16 +1617,16 @@ async function initApp() {
   ];
 
   if (ticksGroup) {
-    // Outer knee vertex K = (66, 36)
+    
     const kx = 66.0;
     const ky = 36.0;
-    // Left riser unit step (6 steps from bottom-left up-right to knee K)
+    
     const ux = 7.2;
     const uy = -10.8;
-    // Upper bar unit step (12 steps from knee K up-right across above speed digits & KM/H)
+    
     const vx = 16.4;
     const vy = -2.25;
-    // Shared inward thickness offset vector at the knee so riser and top bar meet at an exact miter edge
+    
     const wx = 10.5;
     const wy = 11.2;
 
@@ -1655,7 +1651,7 @@ async function initApp() {
 
     let svgMarkup = '';
     const pad = 0.13;
-    // 6 segments along the left diagonal riser (s = 0..5)
+    
     for (let s = 0; s < 6; s++) {
       const s0 = s + pad;
       const s1 = s + 1.0 - pad;
@@ -1669,7 +1665,7 @@ async function initApp() {
       const q0y = p0y + wy;
       svgMarkup += `<polygon id="speedo-seg-${s}" class="speedo-seg" points="${p0x.toFixed(2)},${p0y.toFixed(2)} ${p1x.toFixed(2)},${p1y.toFixed(2)} ${q1x.toFixed(2)},${q1y.toFixed(2)} ${q0x.toFixed(2)},${q0y.toFixed(2)}" />`;
     }
-    // 12 segments along the upper bar (t = 0..11, seg index 6..17)
+    
     for (let t = 0; t < 12; t++) {
       const idx = 6 + t;
       const t0 = t + pad;
@@ -1689,7 +1685,6 @@ async function initApp() {
       speedoSegEls.push(document.getElementById(`speedo-seg-${i}`));
     }
   }
-
 
   const radarCanvas = document.getElementById('minimap-canvas');
   const radarCtx = radarCanvas ? radarCanvas.getContext('2d') : null;
@@ -1763,7 +1758,6 @@ async function initApp() {
     bgCtx.lineJoin = 'round';
     bgCtx.lineCap = 'round';
 
-
     bgCtx.save();
     bgCtx.shadowColor = 'rgba(0, 0, 0, 0.90)';
     bgCtx.shadowBlur = 20;
@@ -1774,7 +1768,6 @@ async function initApp() {
     traceSmoothClosedPath(bgCtx, p2d, 2.5);
     bgCtx.stroke();
     bgCtx.restore();
-
 
     const elevTiers = [
       {min: -1.0, max: 0.042, shade: '#cdd8e8', side: '#52637a'},
@@ -1814,7 +1807,6 @@ async function initApp() {
           bgCtx.stroke();
         };
 
-
     bgCtx.strokeStyle = 'rgba(0, 0, 0, 0.82)';
     bgCtx.lineWidth = 19.0;
     traceSmoothClosedPath(bgCtx, p2d, 2.2);
@@ -1829,7 +1821,6 @@ async function initApp() {
     bgCtx.lineWidth = 12.0;
     traceSmoothClosedPath(bgCtx, p2d, 0.0);
     bgCtx.stroke();
-
 
     for (let t = 1; t < elevTiers.length; t++) {
       const tier = elevTiers[t];
@@ -1873,14 +1864,12 @@ async function initApp() {
     radarCtx.arc(kx, ky, 10.2, 0, Math.PI * 2);
     radarCtx.fill();
 
-
     radarCtx.fillStyle = '#dcfdff';
     radarCtx.beginPath();
     radarCtx.arc(kx, ky, 4.8, 0, Math.PI * 2);
     radarCtx.fill();
     radarCtx.restore();
   }
-
 
   const elScaleSpeed = document.getElementById('hud-scale-speed');
   const elDriftStatus = document.getElementById('hud-drift-status');
@@ -1924,7 +1913,6 @@ async function initApp() {
     const centis = totalCentis % 100;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
   }
-
 
   const STATS_STORAGE_KEY = 'desk_racer_stats_v1';
   const sessionStats = {
@@ -2262,7 +2250,6 @@ async function initApp() {
     }
   }
 
-
   let selectedGameMode = 'time-trial'; 
   let preferredRaceCamera = 1;
   let hasStartedSession = false;
@@ -2301,7 +2288,6 @@ async function initApp() {
     if (mode === 'ai-demo') return 'WATCH AI DEMO';
     return 'START TIME TRIAL';
   }
-
 
   const hasExplicitSceneUrlOverride =
     isScreenshotMode ||
@@ -2380,7 +2366,6 @@ async function initApp() {
       const ch = menuShowcaseCanvas.height;
       menuShowcaseCtx.clearRect(0, 0, cw, ch);
 
-
       const scanX = ((elapsedTime * 68) % (cw + 60)) - 30;
       const scanGrad = menuShowcaseCtx.createLinearGradient(scanX - 28, 0, scanX + 28, 0);
       scanGrad.addColorStop(0, 'rgba(0, 229, 255, 0)');
@@ -2420,7 +2405,6 @@ async function initApp() {
           menuShowcaseCtx.stroke();
         }
       }
-
 
       const pulseR = 6.5 + Math.sin(elapsedTime * 7.5) * 2.5;
       menuShowcaseCtx.strokeStyle = st.isDrifting
@@ -2477,7 +2461,6 @@ async function initApp() {
     });
   });
 
-
   const modeCards = Array.from(document.querySelectorAll('.menu-mode-card'));
   function setSelectedGameMode(mode) {
     selectedGameMode = mode;
@@ -2523,7 +2506,6 @@ async function initApp() {
       }
     });
   });
-
 
   const sliderMasterVol = document.getElementById('slider-master-vol');
   const valMasterVol = document.getElementById('val-master-vol');
@@ -2583,7 +2565,7 @@ async function initApp() {
         window.focus();
         btnWelcomeStart.focus({ preventScroll: true });
       } catch (_e) {
-        // Ignore cross-origin focus restrictions
+        
       }
     }
   }
@@ -2634,8 +2616,8 @@ async function initApp() {
   updateWelcomeWarmupUI();
   focusWelcomeStartButton();
 
-  // Ensure moving the cursor into the preview iframe while Welcome Dialog is open pulls keyboard
-  // focus away from any parent toolbar button (e.g. Reload) so Enter always starts the race
+  
+  
   window.addEventListener(
     'pointermove',
     () => {
@@ -2651,7 +2633,7 @@ async function initApp() {
     { passive: true }
   );
 
-  // Hide welcome dialog in headless screenshot mode unless ?welcome=1 is explicitly requested
+  
   if (
     elWelcomeOverlay &&
     urlParams.get('screenshot') === '1' &&
@@ -2758,7 +2740,7 @@ async function initApp() {
         try {
           btn.setPointerCapture(e.pointerId);
         } catch (_err) {
-          // Ignore pointer capture errors
+          
         }
         activePointerDirs.set(e.pointerId, dir);
         applyMobileTouchState();
@@ -3133,7 +3115,6 @@ async function initApp() {
     drawMinimapRadar(st);
   }
 
-
   if (urlParams.has('sector')) {
     const requestedSector = parseInt(urlParams.get('sector'), 10);
     if (requestedSector >= 1 && requestedSector <= 6) {
@@ -3227,7 +3208,6 @@ async function initApp() {
   const appInitTimestamp = performance.now();
   let screenshotFrameCounter = 0;
 
-
   window.addEventListener('resize', () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -3244,7 +3224,6 @@ async function initApp() {
 
   const clock = new THREE.Clock();
   let currentFocusDistance = activeCameraMode === 7 ? 1.85 : activeCameraMode === 8 ? 0.42 : 0.12;
-
 
   const _dofCamDir = new THREE.Vector3();
   const _dofVec = new THREE.Vector3();
@@ -3282,7 +3261,6 @@ async function initApp() {
         bestZ = vz;
       }
     };
-
 
     testCandidate(kartWorldPt);
 
@@ -3327,7 +3305,6 @@ async function initApp() {
 
     
     updateCamera(dt, elapsedTime, st);
-
 
     camera.getWorldDirection(_dofCamDir);
     _dofKartPos.copy(st.position).addScaledVector(st.normal, 0.0030);
