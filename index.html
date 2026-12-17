@@ -16,20 +16,20 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <!-- 3D WebGL Canvas Mount -->
+    
     <div id="canvas-container"></div>
 
-    <!-- Helmet Visor Overlay (Visible in Camera 2: Helmet Visor POV — Clean, no top chip) -->
+    
     <div id="helmet-visor-overlay" class="hidden">
       <div class="visor-vignette"></div>
     </div>
 
-    <!-- Subtle Corner Vignette Behind HUD Elements (Visible in Camera Views 1 & 2) -->
+    
     <div id="hud-corner-vignette"></div>
 
-    <!-- Streamlined HUD Overlay -->
+    
     <div id="hud-root">
-      <!-- Top Row: Clickable "Desk Racer" Title + MAIN MENU Button (Top-Left) & Lap Counter/Timer + Mute Icon (Top-Right) -->
+      
       <header class="hud-top-bar">
         <div class="hud-top-left-stack">
           <div
@@ -58,7 +58,7 @@
 
         <div class="hud-settings-anchor">
           <div class="hud-top-right-row">
-            <!-- Top-Right Lap Counter & Lap Timer (Visible in 1P & 2P Views) -->
+            
             <div id="hud-lap-widget" class="hud-lap-widget">
               <div id="hud-lap-header" class="hud-lap-header">
                 LAP <span id="hud-lap-curr" class="hud-lap-curr">1</span><span id="hud-lap-total">/3</span>
@@ -67,7 +67,7 @@
               <div id="hud-lap-split" class="hud-lap-split hidden"></div>
             </div>
 
-            <!-- Top-Right Mute / Unmute Sound Icon Button -->
+            
             <button
               id="btn-mute-sound"
               class="hud-mute-btn is-muted"
@@ -75,13 +75,13 @@
               aria-label="Toggle Sound (M)"
               title="Toggle Sound (M)"
             >
-              <!-- Speaker Unmuted Icon -->
+              
               <svg id="icon-sound-on" class="mute-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                 <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
               </svg>
-              <!-- Speaker Muted Icon -->
+              
               <svg id="icon-sound-off" class="mute-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <line x1="23" y1="9" x2="17" y2="15"></line>
@@ -92,13 +92,13 @@
         </div>
       </header>
 
-      <!-- Main Menu Hub Overlay (Shown on Launch & When Clicking "MAIN MENU" or Pressing Escape) -->
+      
       <div id="welcome-dialog-overlay" class="welcome-dialog-overlay">
         <div class="welcome-dialog-card main-menu-shell" role="dialog" aria-labelledby="welcome-title">
-          <!-- Animated Ambient Scanline & Glow Backdrop inside Menu Shell -->
+          
           <div class="menu-ambient-glow" aria-hidden="true"></div>
 
-          <!-- 3-Zone Top Bar Contract: Brand Wordmark | 4 Section Nav Links | Primary Action -->
+          
           <div class="main-menu-topbar">
             <div class="main-menu-brand-wrap">
               <div id="welcome-title" class="main-menu-brand">DESK RACER</div>
@@ -122,7 +122,7 @@
             </div>
           </div>
 
-          <!-- Animated Live 3D Showcase Telemetry & Holographic Track Scanner Banner -->
+          
           <div id="menu-showcase-banner" class="menu-showcase-banner">
             <div class="menu-showcase-left">
               <div class="menu-live-pill-row">
@@ -151,7 +151,7 @@
             </div>
           </div>
 
-          <!-- TAB 1: PLAY (Game Modes, Driving + Drift Controls, Camera Views) -->
+          
           <section id="menu-panel-play" class="menu-tab-panel active" data-panel="play">
             <div class="menu-mode-grid" role="radiogroup" aria-label="Select Game Mode">
               <button type="button" class="menu-mode-card active" data-game-mode="time-trial" aria-checked="true">
@@ -177,7 +177,7 @@
             </div>
 
             <div class="welcome-controls-grid">
-              <!-- WASD + Spacebar Drift Controls -->
+              
               <div class="welcome-control-block">
                 <div class="welcome-control-label">DRIVING &amp; DRIFT CONTROLS</div>
                 <div class="control-keys-list" aria-label="Driving and Drift Controls">
@@ -204,7 +204,7 @@
                 </div>
               </div>
 
-              <!-- Game Views 1-4 -->
+              
               <div class="welcome-control-block">
                 <div class="welcome-control-label">CAMERA VIEWPORT</div>
                 <div class="cam-keys-list">
@@ -217,7 +217,7 @@
             </div>
           </section>
 
-          <!-- TAB 2: SECTORS (6 Desk Monuments Preview & Instant Teleport) -->
+          
           <section id="menu-panel-sectors" class="menu-tab-panel hidden" data-panel="sectors">
             <div class="menu-section-header">
               <div class="menu-section-subtitle">Click any sector to preview its monument in the live 3D background or launch directly into practice.</div>
@@ -285,7 +285,7 @@
             </div>
           </section>
 
-          <!-- TAB 3: LEADERBOARD & SESSION STATS -->
+          
           <section id="menu-panel-leaderboard" class="menu-tab-panel hidden" data-panel="leaderboard">
             <div class="leaderboard-stats-row">
               <div class="lb-stat-box">
@@ -312,15 +312,15 @@
                 <button id="btn-clear-leaderboard" type="button" class="lb-clear-btn">Reset Records</button>
               </div>
               <div id="leaderboard-rows-container" class="lb-rows-list">
-                <!-- Populated dynamically from localStorage -->
+                
               </div>
             </div>
           </section>
 
-          <!-- TAB 4: AUDIO & GRAPHICS SETTINGS -->
+          
           <section id="menu-panel-settings" class="menu-tab-panel hidden" data-panel="settings">
             <div class="menu-settings-columns">
-              <!-- Audio Settings Column -->
+              
               <div class="menu-settings-group">
                 <div class="settings-group-header">
                   <span>WEBAUDIO &amp; DRIFT SOUND ENGINE</span>
@@ -360,7 +360,7 @@
                 </label>
               </div>
 
-              <!-- Graphics & Physics Settings Column -->
+              
               <div class="menu-settings-group">
                 <div class="settings-group-header">
                   <span>ATMOSPHERE, OPTICS &amp; PACE</span>
@@ -401,7 +401,7 @@
             </div>
           </section>
 
-          <!-- Bottom Primary Action Row -->
+          
           <div class="welcome-footer-row main-menu-footer">
             <button id="btn-menu-resume" class="welcome-start-btn finish-autopilot-btn hidden" type="button">
               <span class="welcome-start-text">RESUME SESSION</span>
@@ -419,7 +419,7 @@
         </div>
       </div>
 
-      <!-- Center Formula 1 Countdown Number (Triggered by pressing Enter at Start) -->
+      
       <div id="hud-f1-countdown" class="hud-f1-countdown hidden">5</div>
 
       <div id="hud-finish-overlay" class="welcome-dialog-overlay hud-finish-overlay hidden" role="dialog" aria-labelledby="hud-finish-title">
@@ -445,14 +445,14 @@
         </div>
       </div>
 
-      <!-- Bottom Row: 3D Tilted Racetrack Minimap (Bottom-Left) | Angled Segmented Speedometer HUD (Bottom-Right) -->
+      
       <footer class="hud-bottom-bar">
-        <!-- Bottom-Left: Borderless Horizontally-Tilted 3D Racetrack Outline & Cyan Glowing Dot -->
+        
         <div class="hud-minimap-widget" title="Live Racetrack Position">
           <canvas id="minimap-canvas" width="600" height="390"></canvas>
         </div>
 
-        <!-- Bottom-Right: Sleek Angled Segmented Speed Bar + Italic KM/H & Speed Readout -->
+        
         <div class="hud-speedo-gauge">
           <svg id="speedo-gauge-svg" viewBox="0 0 284 134" class="speedo-svg">
             <defs>
@@ -467,7 +467,7 @@
               </filter>
             </defs>
 
-            <!-- Outer dark angled bar casing & cyan-accented frame -->
+            
             <polygon
               id="speedo-bar-casing"
               points="15,108 62,34 268,6 276,22 73,50 28,118"
@@ -475,11 +475,11 @@
               stroke="url(#speedoFrameStrokeGrad)"
             />
 
-            <!-- 18 angled parallelogram speed segments populated dynamically at startup -->
+            
             <g id="speedo-ticks-group"></g>
           </svg>
 
-          <!-- Italic KM/H label, Live Drift Status & Large Bold Italic Speed Readout tucked inside the angled bar -->
+          
           <div class="speedo-readout-group">
             <div id="hud-drift-status" class="hud-drift-status hidden">DRIFT</div>
             <div class="speedo-unit-label">KM/H</div>
@@ -488,14 +488,14 @@
         </div>
       </footer>
 
-      <!-- Mobile Bottom Touch Controls Row (Visible in Mobile View after clicking Start) -->
+      
       <div
         id="mobile-touch-controls"
         class="mobile-touch-controls hidden"
         role="region"
         aria-label="Mobile Driving Controls"
       >
-        <!-- Left Side: Left (A) and Right (D) Steer Icons -->
+        
         <div class="mobile-ctrl-cluster mobile-steer-cluster" role="group" aria-label="Steering Controls">
           <button
             id="btn-touch-left"
@@ -532,7 +532,7 @@
           </button>
         </div>
 
-        <!-- Right Side: Drift (Space), Accelerate (W) and Brake (S) Icons -->
+        
         <div class="mobile-ctrl-cluster mobile-pedal-cluster" role="group" aria-label="Drift, Accelerate and Brake Controls">
           <button
             id="btn-touch-drift"
