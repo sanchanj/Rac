@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remix Desk Racer</title>
+    <meta name="description" content="Miniature desk coaster time-trial racing game in Three.js" />
+    <meta property="og:title" content="Remix Desk Racer" />
+    <meta property="og:description" content="Miniature desk coaster time-trial racing game in Three.js" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Orbitron:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- 3D WebGL Canvas Mount -->
+    <div id="canvas-container"></div>
+
+    <!-- Helmet Visor Overlay (Visible in Camera 2: Helmet Visor POV — Clean, no top chip) -->
+    <div id="helmet-visor-overlay" class="hidden">
+      <div class="visor-vignette"></div>
+    </div>
+
+    <!-- Subtle Corner Vignette Behind HUD Elements (Visible in Camera Views 1 & 2) -->
+    <div id="hud-corner-vignette"></div>
+
+    <!-- Streamlined HUD Overlay -->
+    <div id="hud-root">
+      <!-- Top Row: Clickable "Desk Racer" Title + MAIN MENU Button (Top-Left) & Lap Counter/Timer + Mute Icon (Top-Right) -->
+      <header class="hud-top-bar">
+        <div class="hud-top-left-stack">
+          <div
+            id="hud-brand-logo"
+            class="hud-brand-title"
+            role="button"
+            tabindex="0"
+            title="Click to open Main Menu (ESC)"
+          >Desk Racer</div>
+
+          <button
+            id="btn-hud-main-menu"
+            class="hud-menu-launch-btn"
+            type="button"
+            aria-label="Open Main Menu (ESC)"
+            title="Open Main Menu (ESC)"
+          >
+            <svg class="hud-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="16" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <span class="hud-menu-btn-label">MAIN MENU</span>
+          </button>
+        </div>
+
+        <div class="hud-settings-anchor">
+          <div class="hud-top-right-row">
+            <!-- Top-Right Lap Counter & Lap Timer (Visible in 1P & 2P Views) -->
+            <div id="hud-lap-widget" class="hud-lap-widget">
+              <div id="hud-lap-header" class="hud-lap-header">
+                LAP <span id="hud-lap-curr" class="hud-lap-curr">1</span><span id="hud-lap-total">/3</span>
+              </div>
+              <div id="hud-lap-timer" class="hud-lap-timer" aria-label="00:00.00"><span class="timer-digit" id="lap-d0">0</span><span class="timer-digit" id="lap-d1">0</span><span class="timer-sep">:</span><span class="timer-digit" id="lap-d2">0</span><span class="timer-digit" id="lap-d3">0</span><span class="timer-sep">.</span><span class="timer-digit" id="lap-d4">0</span><span class="timer-digit" id="lap-d5">0</span></div>
+              <div id="hud-lap-split" class="hud-lap-split hidden"></div>
+            </div>
+
+            <!-- Top-Right Mute / Unmute Sound Icon Button -->
+            <button
+              id="btn-mute-sound"
+              class="hud-mute-btn is-muted"
+              type="button"
+              aria-label="Toggle Sound (M)"
+              title="Toggle Sound (M)"
+            >
+              <!-- Speaker Unmuted Icon -->
+              <svg id="icon-sound-on" class="mute-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <!-- Speaker Muted Icon -->
+              <svg id="icon-sound-off" class="mute-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Menu Hub Overlay (Shown on Launch & When Clicking "MAIN MENU" or Pressing Escape) -->
+      <div id="welcome-dialog-overlay" class="welcome-dialog-overlay">
+        <div class="welcome-dialog-card main-menu-shell" role="dialog" aria-labelledby="welcome-title">
+          <!-- Animated Ambient Scanline & Glow Backdrop inside Menu Shell -->
+          <div class="menu-ambient-glow" aria-hidden="true"></div>
+
+          <!-- 3-Zone Top Bar Contract: Brand Wordmark | 4 Section Nav Links | Primary Action -->
+          <div class="main-menu-topbar">
+            <div class="main-menu-brand-wrap">
+              <div id="welcome-title" class="main-menu-brand">DESK RACER</div>
+              <span class="main-menu-edition-tag">TURBO DRIFT EDITION</span>
+            </div>
+
+            <nav class="main-menu-nav" aria-label="Main Menu Sections">
+              <button type="button" class="main-menu-tab active" data-menu-tab="play">Play</button>
+              <button type="button" class="main-menu-tab" data-menu-tab="sectors">Sectors</button>
+              <button type="button" class="main-menu-tab" data-menu-tab="leaderboard">Leaderboard</button>
+              <button type="button" class="main-menu-tab" data-menu-tab="settings">Settings</button>
+            </nav>
+
+            <div class="main-menu-top-action">
+              <button id="btn-menu-cycle-cam" type="button" class="menu-top-cta-btn menu-cam-cycle-btn" title="Cycle Live 3D Background Camera">
+                <span id="menu-cam-cycle-label">Cam: Drone</span>
+              </button>
+              <button id="btn-menu-audio-quick" type="button" class="menu-top-cta-btn">
+                <span id="menu-audio-quick-text">Sound: OFF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Animated Live 3D Showcase Telemetry & Holographic Track Scanner Banner -->
+          <div id="menu-showcase-banner" class="menu-showcase-banner">
+            <div class="menu-showcase-left">
+              <div class="menu-live-pill-row">
+                <span class="menu-live-dot" aria-hidden="true"></span>
+                <span class="welcome-eyebrow">LIVE 3D CIRCUIT TELEMETRY</span>
+                <span class="menu-sep-dot" aria-hidden="true">·</span>
+                <span id="menu-live-sector-name" class="menu-live-sector-name">SECTOR 06 · LOGITECH G915 VIADUCT</span>
+              </div>
+              <div id="menu-live-telemetry" class="menu-live-telemetry-readout">
+                76 KM/H · BANK 0.0° · 1.00G · AI APEX CRUISE
+              </div>
+              <div class="menu-live-speed-bar" aria-hidden="true">
+                <div id="menu-live-speed-fill" class="menu-live-speed-fill"></div>
+              </div>
+              <div id="menu-best-summary" class="main-menu-records-inline">
+                Best 3-Lap: <span id="menu-inline-best-race">--:--.--</span>
+                <span aria-hidden="true">·</span>
+                Best Lap: <span id="menu-inline-best-lap">--:--.--</span>
+                <span aria-hidden="true">·</span>
+                Clean Drifts: <span id="menu-inline-drifts">0</span>
+              </div>
+            </div>
+
+            <div class="menu-showcase-holo-wrap" title="Click to teleport showcase kart along the 3D circuit">
+              <canvas id="menu-showcase-canvas" width="240" height="92"></canvas>
+            </div>
+          </div>
+
+          <!-- TAB 1: PLAY (Game Modes, Driving + Drift Controls, Camera Views) -->
+          <section id="menu-panel-play" class="menu-tab-panel active" data-panel="play">
+            <div class="menu-mode-grid" role="radiogroup" aria-label="Select Game Mode">
+              <button type="button" class="menu-mode-card active" data-game-mode="time-trial" aria-checked="true">
+                <div class="mode-card-kicker">01 · CHAMPIONSHIP</div>
+                <div class="mode-card-title">Time Trial</div>
+                <div class="mode-card-desc">3-lap sprint from the F1 5-light starting gantry with split timing and personal best leaderboard.</div>
+                <div class="mode-card-meta">3 Laps · F1 Grid Start · Record Eligible</div>
+              </button>
+
+              <button type="button" class="menu-mode-card" data-game-mode="free-roam" aria-checked="false">
+                <div class="mode-card-kicker">02 · PRACTICE</div>
+                <div class="mode-card-title">Free Roam</div>
+                <div class="mode-card-desc">Unlimited laps with no countdown lock. Carve hairpins, practice Spacebar drifts, and test sector lines.</div>
+                <div class="mode-card-meta">Unlimited Laps · Instant Drive · Drift Lab</div>
+              </button>
+
+              <button type="button" class="menu-mode-card" data-game-mode="ai-demo" aria-checked="false">
+                <div class="mode-card-kicker">03 · SPECTATOR</div>
+                <div class="mode-card-title">AI Demo</div>
+                <div class="mode-card-desc">Sit back as the AI autopilot carves 360° helices with automatic apex drifting and spark showers.</div>
+                <div class="mode-card-meta">AI Coaster Cruise · Auto Apex Drift · All Cameras</div>
+              </button>
+            </div>
+
+            <div class="welcome-controls-grid">
+              <!-- WASD + Spacebar Drift Controls -->
+              <div class="welcome-control-block">
+                <div class="welcome-control-label">DRIVING &amp; DRIFT CONTROLS</div>
+                <div class="control-keys-list" aria-label="Driving and Drift Controls">
+                  <div class="control-key-row">
+                    <div class="control-kbd-pair">
+                      <kbd class="welcome-key">W</kbd>
+                      <kbd class="welcome-key">S</kbd>
+                    </div>
+                    <span>ACCEL / BRAKE</span>
+                  </div>
+                  <div class="control-key-row">
+                    <div class="control-kbd-pair">
+                      <kbd class="welcome-key">A</kbd>
+                      <kbd class="welcome-key">D</kbd>
+                    </div>
+                    <span>STEER &amp; CARVE</span>
+                  </div>
+                  <div class="control-key-row">
+                    <div class="control-kbd-pair">
+                      <kbd class="welcome-key welcome-key-cyan">SPACE</kbd>
+                    </div>
+                    <span>HANDBRAKE DRIFT + TURBO</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Game Views 1-4 -->
+              <div class="welcome-control-block">
+                <div class="welcome-control-label">CAMERA VIEWPORT</div>
+                <div class="cam-keys-list">
+                  <div class="cam-key-row cam-pill active" data-cam="1"><kbd class="welcome-key welcome-key-cyan">1</kbd><span>CHASE VIEW</span></div>
+                  <div class="cam-key-row cam-pill" data-cam="2"><kbd class="welcome-key welcome-key-cyan">2</kbd><span>COCKPIT POV</span></div>
+                  <div class="cam-key-row cam-pill" data-cam="3"><kbd class="welcome-key welcome-key-cyan">3</kbd><span>FULL DESK ORBIT</span></div>
+                  <div class="cam-key-row cam-pill" data-cam="4"><kbd class="welcome-key welcome-key-cyan">4</kbd><span>DRONE HELI VIEW</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: SECTORS (6 Desk Monuments Preview & Instant Teleport) -->
+          <section id="menu-panel-sectors" class="menu-tab-panel hidden" data-panel="sectors">
+            <div class="menu-section-header">
+              <div class="menu-section-subtitle">Click any sector to preview its monument in the live 3D background or launch directly into practice.</div>
+            </div>
+            <div class="menu-sectors-grid">
+              <div class="menu-sector-card tp-btn" data-sector="6" role="button" tabindex="0">
+                <div class="sector-card-top">
+                  <span class="sector-num">SECTOR 06 · START GRID</span>
+                  <span class="sector-meta">0° Bank · Flat Viaduct</span>
+                </div>
+                <div class="sector-title">Logitech G915 Viaduct</div>
+                <div class="sector-desc">Main F1 5-light gantry straightaway bridging the mechanical keyboard.</div>
+                <button type="button" class="sector-launch-btn" data-launch-sector="6">Practice Here</button>
+              </div>
+
+              <div class="menu-sector-card tp-btn" data-sector="1" role="button" tabindex="0">
+                <div class="sector-card-top">
+                  <span class="sector-num">SECTOR 01 · WEST CLIMB</span>
+                  <span class="sector-meta">18° Bank · +110mm Climb</span>
+                </div>
+                <div class="sector-title">BoYata Stand Ascent</div>
+                <div class="sector-desc">Steep banked climb up the aluminum laptop stand past the stacked art books.</div>
+                <button type="button" class="sector-launch-btn" data-launch-sector="1">Practice Here</button>
+              </div>
+
+              <div class="menu-sector-card tp-btn" data-sector="2" role="button" tabindex="0">
+                <div class="sector-card-top">
+                  <span class="sector-num">SECTOR 02 · SPIRAL HELIX</span>
+                  <span class="sector-meta">32° Bank · 360° Coil</span>
+                </div>
+                <div class="sector-title">Ginger Cat 360° Helix</div>
+                <div class="sector-desc">High-G descending spiral wrapping around the porcelain ginger cat monument.</div>
+                <button type="button" class="sector-launch-btn" data-launch-sector="2">Practice Here</button>
+              </div>
+
+              <div class="menu-sector-card tp-btn" data-sector="3" role="button" tabindex="0">
+                <div class="sector-card-top">
+                  <span class="sector-num">SECTOR 03 · MID VALLEY</span>
+                  <span class="sector-meta">14° Bank · Fast S-Curve</span>
+                </div>
+                <div class="sector-title">Fifine Blue Mic Valley</div>
+                <div class="sector-desc">High-speed transition sweeping under the glowing #1E6BFF studio microphone boom.</div>
+                <button type="button" class="sector-launch-btn" data-launch-sector="3">Practice Here</button>
+              </div>
+
+              <div class="menu-sector-card tp-btn" data-sector="4" role="button" tabindex="0">
+                <div class="sector-card-top">
+                  <span class="sector-num">SECTOR 04 · CORKSCREW</span>
+                  <span class="sector-meta">35° Bank · Multi-Loop</span>
+                </div>
+                <div class="sector-title">Key-Light Lamp Corkscrew</div>
+                <div class="sector-desc">Technical ascending and diving corkscrew coiled around the warm desk lamp column.</div>
+                <button type="button" class="sector-launch-btn" data-launch-sector="4">Practice Here</button>
+              </div>
+
+              <div class="menu-sector-card tp-btn" data-sector="5" role="button" tabindex="0">
+                <div class="sector-card-top">
+                  <span class="sector-num">SECTOR 05 · EAST HAIRPIN</span>
+                  <span class="sector-meta">24° Bank · Sweeping C-Turn</span>
+                </div>
+                <div class="sector-title">Gaming Mousepad C-Turn</div>
+                <div class="sector-desc">Wide drift hairpin around the RGB mousepad leading back onto the G915 straight.</div>
+                <button type="button" class="sector-launch-btn" data-launch-sector="5">Practice Here</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: LEADERBOARD & SESSION STATS -->
+          <section id="menu-panel-leaderboard" class="menu-tab-panel hidden" data-panel="leaderboard">
+            <div class="leaderboard-stats-row">
+              <div class="lb-stat-box">
+                <div class="lb-stat-label">PERSONAL BEST 3-LAP</div>
+                <div id="lb-stat-best-race" class="lb-stat-value">--:--.--</div>
+              </div>
+              <div class="lb-stat-box">
+                <div class="lb-stat-label">BEST SINGLE LAP</div>
+                <div id="lb-stat-best-lap" class="lb-stat-value">--:--.--</div>
+              </div>
+              <div class="lb-stat-box">
+                <div class="lb-stat-label">CLEAN TURBO DRIFTS</div>
+                <div id="lb-stat-total-drifts" class="lb-stat-value">0</div>
+              </div>
+              <div class="lb-stat-box">
+                <div class="lb-stat-label">RACES COMPLETED</div>
+                <div id="lb-stat-races-count" class="lb-stat-value">0</div>
+              </div>
+            </div>
+
+            <div class="leaderboard-table-wrap">
+              <div class="lb-table-header">
+                <span>TOP 3-LAP TIME TRIAL RECORDS</span>
+                <button id="btn-clear-leaderboard" type="button" class="lb-clear-btn">Reset Records</button>
+              </div>
+              <div id="leaderboard-rows-container" class="lb-rows-list">
+                <!-- Populated dynamically from localStorage -->
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: AUDIO & GRAPHICS SETTINGS -->
+          <section id="menu-panel-settings" class="menu-tab-panel hidden" data-panel="settings">
+            <div class="menu-settings-columns">
+              <!-- Audio Settings Column -->
+              <div class="menu-settings-group">
+                <div class="settings-group-header">
+                  <span>WEBAUDIO &amp; DRIFT SOUND ENGINE</span>
+                  <button id="btn-test-drift-sound" type="button" class="settings-test-btn">Test Drift Sound</button>
+                </div>
+
+                <label class="menu-slider-row" for="slider-master-vol">
+                  <span class="slider-label">Master Audio Volume</span>
+                  <div class="slider-control-wrap">
+                    <input id="slider-master-vol" type="range" min="0" max="2.0" step="0.05" value="1.0" />
+                    <span id="val-master-vol" class="slider-val">100%</span>
+                  </div>
+                </label>
+
+                <label class="menu-slider-row" for="slider-drift-vol">
+                  <span class="slider-label">Tire Screech &amp; Turbo Whoosh</span>
+                  <div class="slider-control-wrap">
+                    <input id="slider-drift-vol" type="range" min="0" max="2.0" step="0.05" value="1.15" />
+                    <span id="val-drift-vol" class="slider-val">115%</span>
+                  </div>
+                </label>
+
+                <label class="menu-slider-row" for="slider-rumble-vol">
+                  <span class="slider-label">Sub-Bass Engine Rumble</span>
+                  <div class="slider-control-wrap">
+                    <input id="slider-rumble-vol" type="range" min="0" max="2.0" step="0.05" value="1.0" />
+                    <span id="val-rumble-vol" class="slider-val">100%</span>
+                  </div>
+                </label>
+
+                <label class="menu-slider-row" for="slider-sputter-vol">
+                  <span class="slider-label">Overrun Exhaust Sputter</span>
+                  <div class="slider-control-wrap">
+                    <input id="slider-sputter-vol" type="range" min="0" max="2.0" step="0.05" value="1.0" />
+                    <span id="val-sputter-vol" class="slider-val">100%</span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Graphics & Physics Settings Column -->
+              <div class="menu-settings-group">
+                <div class="settings-group-header">
+                  <span>ATMOSPHERE, OPTICS &amp; PACE</span>
+                </div>
+
+                <label class="menu-slider-row" for="slider-lamplight">
+                  <span class="slider-label">Warm Key-Light Lamp</span>
+                  <div class="slider-control-wrap">
+                    <input id="slider-lamplight" type="range" min="0" max="2.0" step="0.05" value="1.15" />
+                    <span id="val-lamplight" class="slider-val">1.15x</span>
+                  </div>
+                </label>
+
+                <label class="menu-slider-row" for="slider-trackglow">
+                  <span class="slider-label">Under-Track Neon LED Strip</span>
+                  <div class="slider-control-wrap">
+                    <input id="slider-trackglow" type="range" min="0" max="2.0" step="0.05" value="1.00" />
+                    <span id="val-trackglow" class="slider-val">1.00x</span>
+                  </div>
+                </label>
+
+                <label class="menu-slider-row" for="slider-dof">
+                  <span class="slider-label">Macro Depth of Field (Bokeh)</span>
+                  <div class="slider-control-wrap">
+                    <input id="slider-dof" type="range" min="0" max="1.0" step="0.05" value="0.35" />
+                    <span id="val-dof" class="slider-val">0.35x</span>
+                  </div>
+                </label>
+
+                <label class="menu-slider-row" for="slider-topspeed">
+                  <span class="slider-label">Kart Speed Multiplier</span>
+                  <div class="slider-control-wrap">
+                    <input id="slider-topspeed" type="range" min="0.7" max="1.4" step="0.05" value="1.00" />
+                    <span id="val-topspeed" class="slider-val">1.00x</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Bottom Primary Action Row -->
+          <div class="welcome-footer-row main-menu-footer">
+            <button id="btn-menu-resume" class="welcome-start-btn finish-autopilot-btn hidden" type="button">
+              <span class="welcome-start-text">RESUME SESSION</span>
+              <kbd class="welcome-enter-kbd">ESC</kbd>
+            </button>
+
+            <button id="btn-welcome-start" class="welcome-start-btn" type="button">
+              <span id="welcome-start-text" class="welcome-start-text">START TIME TRIAL</span>
+              <kbd id="welcome-enter-kbd" class="welcome-enter-kbd">ENTER ↵</kbd>
+              <span class="welcome-btn-progress-track" aria-hidden="true">
+                <span id="welcome-btn-progress-fill" class="welcome-btn-progress-fill"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Formula 1 Countdown Number (Triggered by pressing Enter at Start) -->
+      <div id="hud-f1-countdown" class="hud-f1-countdown hidden">5</div>
+
+      <div id="hud-finish-overlay" class="welcome-dialog-overlay hud-finish-overlay hidden" role="dialog" aria-labelledby="hud-finish-title">
+        <div class="welcome-dialog-card finish-dialog-card">
+          <div class="welcome-eyebrow">DESKTOP CIRCUIT · 3 LAPS COMPLETE</div>
+          <h2 id="hud-finish-title" class="hud-finish-title">FINISH</h2>
+          <div id="hud-finish-time" class="hud-finish-time">00:00.00</div>
+          <div id="hud-finish-sub" class="hud-finish-sub">BEST LAP 00:00.00</div>
+          <div class="finish-actions-row">
+            <button id="btn-finish-race-again" class="welcome-start-btn finish-action-btn" type="button">
+              <span class="welcome-start-text">RACE AGAIN</span>
+              <kbd class="welcome-enter-kbd">ENTER ↵</kbd>
+            </button>
+            <button id="btn-finish-autopilot" class="welcome-start-btn finish-action-btn finish-autopilot-btn" type="button">
+              <span class="welcome-start-text">AUTO-PILOT</span>
+              <kbd class="welcome-enter-kbd">P</kbd>
+            </button>
+            <button id="btn-finish-main-menu" class="welcome-start-btn finish-action-btn finish-autopilot-btn" type="button">
+              <span class="welcome-start-text">MAIN MENU</span>
+              <kbd class="welcome-enter-kbd">ESC</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: 3D Tilted Racetrack Minimap (Bottom-Left) | Angled Segmented Speedometer HUD (Bottom-Right) -->
+      <footer class="hud-bottom-bar">
+        <!-- Bottom-Left: Borderless Horizontally-Tilted 3D Racetrack Outline & Cyan Glowing Dot -->
+        <div class="hud-minimap-widget" title="Live Racetrack Position">
+          <canvas id="minimap-canvas" width="600" height="390"></canvas>
+        </div>
+
+        <!-- Bottom-Right: Sleek Angled Segmented Speed Bar + Italic KM/H & Speed Readout -->
+        <div class="hud-speedo-gauge">
+          <svg id="speedo-gauge-svg" viewBox="0 0 284 134" class="speedo-svg">
+            <defs>
+              <linearGradient id="speedoFrameStrokeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(255, 255, 255, 0.35)" />
+                <stop offset="45%" stop-color="rgba(160, 240, 255, 0.55)" />
+                <stop offset="100%" stop-color="rgba(0, 232, 255, 0.92)" />
+              </linearGradient>
+              <filter id="speedoCyanGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="2.4" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Outer dark angled bar casing & cyan-accented frame -->
+            <polygon
+              id="speedo-bar-casing"
+              points="15,108 62,34 268,6 276,22 73,50 28,118"
+              class="speedo-bar-casing"
+              stroke="url(#speedoFrameStrokeGrad)"
+            />
+
+            <!-- 18 angled parallelogram speed segments populated dynamically at startup -->
+            <g id="speedo-ticks-group"></g>
+          </svg>
+
+          <!-- Italic KM/H label, Live Drift Status & Large Bold Italic Speed Readout tucked inside the angled bar -->
+          <div class="speedo-readout-group">
+            <div id="hud-drift-status" class="hud-drift-status hidden">DRIFT</div>
+            <div class="speedo-unit-label">KM/H</div>
+            <div id="hud-scale-speed" class="speedo-digits">0</div>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Mobile Bottom Touch Controls Row (Visible in Mobile View after clicking Start) -->
+      <div
+        id="mobile-touch-controls"
+        class="mobile-touch-controls hidden"
+        role="region"
+        aria-label="Mobile Driving Controls"
+      >
+        <!-- Left Side: Left (A) and Right (D) Steer Icons -->
+        <div class="mobile-ctrl-cluster mobile-steer-cluster" role="group" aria-label="Steering Controls">
+          <button
+            id="btn-touch-left"
+            class="mobile-ctrl-btn mobile-ctrl-steer"
+            type="button"
+            data-control="left"
+            aria-label="Steer Left (A)"
+            title="Steer Left (A)"
+          >
+            <span class="mobile-ctrl-inner">
+              <svg class="mobile-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="13 17 8 12 13 7"></polyline>
+                <polyline points="18 17 13 12 18 7" opacity="0.45"></polyline>
+              </svg>
+              <span class="mobile-ctrl-label">LEFT</span>
+            </span>
+          </button>
+
+          <button
+            id="btn-touch-right"
+            class="mobile-ctrl-btn mobile-ctrl-steer"
+            type="button"
+            data-control="right"
+            aria-label="Steer Right (D)"
+            title="Steer Right (D)"
+          >
+            <span class="mobile-ctrl-inner">
+              <svg class="mobile-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="11 17 16 12 11 7"></polyline>
+                <polyline points="6 17 11 12 6 7" opacity="0.45"></polyline>
+              </svg>
+              <span class="mobile-ctrl-label">RIGHT</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Right Side: Drift (Space), Accelerate (W) and Brake (S) Icons -->
+        <div class="mobile-ctrl-cluster mobile-pedal-cluster" role="group" aria-label="Drift, Accelerate and Brake Controls">
+          <button
+            id="btn-touch-drift"
+            class="mobile-ctrl-btn mobile-ctrl-drift"
+            type="button"
+            data-control="drift"
+            aria-label="Handbrake Drift (Space)"
+            title="Handbrake Drift (Space)"
+          >
+            <span class="mobile-ctrl-inner">
+              <svg class="mobile-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 16c3-6 7-8 16-8"></path>
+                <path d="M8 20c3-4 6-6 12-6" opacity="0.55"></path>
+              </svg>
+              <span class="mobile-ctrl-label">DRIFT</span>
+            </span>
+          </button>
+
+          <button
+            id="btn-touch-accel"
+            class="mobile-ctrl-btn mobile-ctrl-accel"
+            type="button"
+            data-control="forward"
+            aria-label="Accelerate (W)"
+            title="Accelerate (W)"
+          >
+            <span class="mobile-ctrl-inner">
+              <svg class="mobile-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="17 13 12 8 7 13"></polyline>
+                <polyline points="17 18 12 13 7 18" opacity="0.45"></polyline>
+              </svg>
+              <span class="mobile-ctrl-label">ACCEL</span>
+            </span>
+          </button>
+
+          <button
+            id="btn-touch-brake"
+            class="mobile-ctrl-btn mobile-ctrl-brake"
+            type="button"
+            data-control="backward"
+            aria-label="Brake (S)"
+            title="Brake (S)"
+          >
+            <span class="mobile-ctrl-inner">
+              <svg class="mobile-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="7 8 12 13 17 8"></polyline>
+                <line x1="7" y1="17" x2="17" y2="17"></line>
+              </svg>
+              <span class="mobile-ctrl-label">BRAKE</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
