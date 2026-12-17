@@ -1690,14 +1690,7 @@ async function initApp() {
     }
   }
 
-  // 2x Retina 3D Isometric-Tilted Track Minimap Renderer (Bottom-Left Racetrack
-  // & Cyan Glowing Dot) Uses a tall 3D oblique projection:
-  //   X2d = x - y * 0.08 + z * 0.04
-  //   Y2d = z * 1.05 - y * 1.58
-  // Exaggerating vertical elevation y by 1.58x (paired with z * 1.05 so each
-  // loop stays wide open) expands vertical spiral height to fill the 600x390
-  // canvas so the BoYata climb, Cat Helix, and multi-coil Lamp Corkscrew read
-  // immediately as tall 3D rollercoaster spirals rather than a flat map.
+
   const radarCanvas = document.getElementById('minimap-canvas');
   const radarCtx = radarCanvas ? radarCanvas.getContext('2d') : null;
   let radarBgCanvas = null;
@@ -1741,8 +1734,7 @@ async function initApp() {
     mapMinimapX = (x, y, z) => projMinimapRawX(x, y, z) * scale + offsetX;
     mapMinimapY = (x, y, z) => projMinimapRawY(x, y, z) * scale + offsetY;
 
-    // Precompute 2D projected vertices for smooth quadratic Bezier curve
-    // fitting
+ 
     const p2d = new Array(nPts);
     for (let i = 0; i < nPts; i++) {
       const pos = pts[i].position;
@@ -1771,7 +1763,7 @@ async function initApp() {
     bgCtx.lineJoin = 'round';
     bgCtx.lineCap = 'round';
 
-    // 1. Soft Ambient Drop Shadow beneath the full 3D track ribbon
+
     bgCtx.save();
     bgCtx.shadowColor = 'rgba(0, 0, 0, 0.90)';
     bgCtx.shadowBlur = 20;
@@ -1783,13 +1775,7 @@ async function initApp() {
     bgCtx.stroke();
     bgCtx.restore();
 
-    // 2. Multi-Tier Elevation-Sorted 3D Extruded Ribbon Rendering
-    // (Bottom-to-Top Painter's Algorithm) Each elevation tier draws:
-    //  (a) a dark bridge-shadow outer casing (19.0px),
-    //  (b) a 3D extruded cool-slate underside rim (+4.2px downward offset) to
-    //  give physical coaster depth, (c) a thick, smooth top ribbon (12.0px)
-    //  shaded from cool silver-white at desk level (#cdd8e8)
-    //      to pure bright white (#ffffff) at the highest spiral peaks!
+
     const elevTiers = [
       {min: -1.0, max: 0.042, shade: '#cdd8e8', side: '#52637a'},
       {min: 0.036, max: 0.068, shade: '#d8e2f0', side: '#5c6e87'},
@@ -1828,7 +1814,7 @@ async function initApp() {
           bgCtx.stroke();
         };
 
-    // Base continuous pass first so tier boundaries never have hairline gaps
+
     bgCtx.strokeStyle = 'rgba(0, 0, 0, 0.82)';
     bgCtx.lineWidth = 19.0;
     traceSmoothClosedPath(bgCtx, p2d, 2.2);
@@ -1844,8 +1830,7 @@ async function initApp() {
     traceSmoothClosedPath(bgCtx, p2d, 0.0);
     bgCtx.stroke();
 
-    // Paint elevated tiers from lowest to highest so each upper spiral turn
-    // bridges cleanly over lower turns
+
     for (let t = 1; t < elevTiers.length; t++) {
       const tier = elevTiers[t];
       strokeElevationTier(tier.min, tier.max, 'rgba(0, 0, 0, 0.86)', 19.4, 2.2);
@@ -1867,7 +1852,7 @@ async function initApp() {
     const ky = mapMinimapY(st.position.x, st.position.y, st.position.z);
 
     radarCtx.save();
-    // Cyan glowing dot for live track progress (scaled for 2x Retina canvas)
+   
     const haloGrad = radarCtx.createRadialGradient(kx, ky, 3.0, kx, ky, 26.0);
     haloGrad.addColorStop(0.0, 'rgba(0, 240, 255, 0.90)');
     haloGrad.addColorStop(0.45, 'rgba(0, 224, 255, 0.44)');
@@ -1877,19 +1862,18 @@ async function initApp() {
     radarCtx.arc(kx, ky, 26.0, 0, Math.PI * 2);
     radarCtx.fill();
 
-    // Crisp dark ring around dot for contrast against thick white track
     radarCtx.fillStyle = 'rgba(0, 12, 22, 0.55)';
     radarCtx.beginPath();
     radarCtx.arc(kx, ky, 12.2, 0, Math.PI * 2);
     radarCtx.fill();
 
-    // Bright electric-cyan dot body
+    
     radarCtx.fillStyle = '#00e8ff';
     radarCtx.beginPath();
     radarCtx.arc(kx, ky, 10.2, 0, Math.PI * 2);
     radarCtx.fill();
 
-    // Crisp ice-cyan center core
+
     radarCtx.fillStyle = '#dcfdff';
     radarCtx.beginPath();
     radarCtx.arc(kx, ky, 4.8, 0, Math.PI * 2);
@@ -1897,7 +1881,7 @@ async function initApp() {
     radarCtx.restore();
   }
 
-  // Cache HUD DOM elements
+
   const elScaleSpeed = document.getElementById('hud-scale-speed');
   const elDriftStatus = document.getElementById('hud-drift-status');
   const elLapCurr = document.getElementById('hud-lap-curr');
@@ -1941,9 +1925,7 @@ async function initApp() {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
   }
 
-  // -------------------------------------------------------------------------
-  // PERSISTENT SESSION & LEADERBOARD STATS (localStorage)
-  // -------------------------------------------------------------------------
+
   const STATS_STORAGE_KEY = 'desk_racer_stats_v1';
   const sessionStats = {
     bestRaceTime: null,
@@ -1976,7 +1958,7 @@ async function initApp() {
         }
       }
     } catch (_e) {
-      // Ignore storage errors in restricted contexts
+     
     }
   }
 
@@ -1984,7 +1966,7 @@ async function initApp() {
     try {
       window.localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(sessionStats));
     } catch (_e) {
-      // Ignore storage errors
+
     }
   }
 
@@ -2184,11 +2166,11 @@ async function initApp() {
     }
   });
 
-  // Formula 1 5-Light Start Sequence State (Triggered by pressing Enter)
+ 
   const f1CountdownState = {
     active: false,
     elapsed: 0.0,
-    stepDuration: 0.85, // 0.85s per light (5 lights right-to-left = 4.25s total before Lights Out!)
+    stepDuration: 0.85, 
     lastStepIndex: -1,
   };
 
@@ -2221,7 +2203,7 @@ async function initApp() {
     f1CountdownState.lastStepIndex = 1;
 
     if (coaster.setF1StartLights) {
-      coaster.setF1StartLights(1); // Rightmost light (#1) turns RED immediately
+      coaster.setF1StartLights(1); 
     }
     if (audioSynth.playF1CountdownBeep) {
       audioSynth.playF1CountdownBeep(false);
@@ -2244,14 +2226,14 @@ async function initApp() {
       if (stepIdx !== f1CountdownState.lastStepIndex) {
         f1CountdownState.lastStepIndex = stepIdx;
         if (coaster.setF1StartLights) {
-          coaster.setF1StartLights(stepIdx); // Lights 1..stepIdx from right to left turn RED
+          coaster.setF1StartLights(stepIdx); 
         }
         if (audioSynth.playF1CountdownBeep) {
           audioSynth.playF1CountdownBeep(
-              false);  // Same tone for each red lamp (2..5)
+              false);  
         }
         if (elF1Countdown) {
-          elF1Countdown.textContent = String(6 - stepIdx); // 5, 4, 3, 2, 1
+          elF1Countdown.textContent = String(6 - stepIdx); 
           elF1Countdown.classList.remove('hidden');
           elF1Countdown.style.animation = 'none';
           void elF1Countdown.offsetWidth;
@@ -2259,31 +2241,29 @@ async function initApp() {
         }
       }
     } else {
-      // All 5 lights have turned red from right to left -> LIGHTS OUT AND AWAY WE GO!
+      
       f1CountdownState.active = false;
       f1CountdownState.lastStepIndex = -1;
       if (coaster.setF1StartLights) {
-        coaster.setF1StartLights(0); // All 5 lights turn OFF simultaneously
+        coaster.setF1StartLights(0); 
       }
       if (audioSynth.playF1CountdownBeep) {
         audioSynth.playF1CountdownBeep(
-            true);  // High beep once all lights are off!
+            true); 
       }
       if (elF1Countdown) {
         elF1Countdown.classList.add('hidden');
       }
       physics.state.countdownLocked = false;
-      physics.state.raceClockActive = true; // Lap timer immediately starts ticking!
+      physics.state.raceClockActive = true; 
       if (physics.notifyLightsOut) {
         physics.notifyLightsOut();
       }
     }
   }
 
-  // -------------------------------------------------------------------------
-  // MAIN MENU HUB, LIVE 3D SHOWCASE BACKGROUND & AUDIO SETTINGS
-  // -------------------------------------------------------------------------
-  let selectedGameMode = 'time-trial'; // 'time-trial' | 'free-roam' | 'ai-demo'
+
+  let selectedGameMode = 'time-trial'; 
   let preferredRaceCamera = 1;
   let hasStartedSession = false;
   let isMenuShowcaseActive = false;
@@ -2322,8 +2302,7 @@ async function initApp() {
     return 'START TIME TRIAL';
   }
 
-  // Start Live 3D Autopilot Showcase Camera behind the glassmorphic Main Menu on launch
-  // (unless URL params explicitly lock a camera/sector/screenshot state)
+
   const hasExplicitSceneUrlOverride =
     isScreenshotMode ||
     urlParams.has('cam') ||
@@ -2335,8 +2314,8 @@ async function initApp() {
   if (!hasExplicitSceneUrlOverride) {
     isMenuShowcaseActive = true;
     physics.setAutopilot(true);
-    setCameraMode(4); // Drone / Helicopter orbital showcase view behind glass menu
-    // Keep "1 CHASE VIEW" highlighted in the menu as the default race camera when starting
+    setCameraMode(4);
+
     camButtons.forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.cam) === preferredRaceCamera);
     });
@@ -2352,7 +2331,7 @@ async function initApp() {
       if (elMenuCamCycleLabel) {
         elMenuCamCycleLabel.textContent = opt.label;
       }
-      // Keep preferred race camera highlighted in the Play tab camera selector
+    
       camButtons.forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.cam) === preferredRaceCamera);
       });
@@ -2401,7 +2380,7 @@ async function initApp() {
       const ch = menuShowcaseCanvas.height;
       menuShowcaseCtx.clearRect(0, 0, cw, ch);
 
-      // Subtle animated scanner grid sweep
+
       const scanX = ((elapsedTime * 68) % (cw + 60)) - 30;
       const scanGrad = menuShowcaseCtx.createLinearGradient(scanX - 28, 0, scanX + 28, 0);
       scanGrad.addColorStop(0, 'rgba(0, 229, 255, 0)');
@@ -2410,7 +2389,6 @@ async function initApp() {
       menuShowcaseCtx.fillStyle = scanGrad;
       menuShowcaseCtx.fillRect(0, 0, cw, ch);
 
-      // Draw scaled 3D isometric track outline
       menuShowcaseCtx.save();
       menuShowcaseCtx.globalAlpha = 0.82;
       menuShowcaseCtx.drawImage(radarBgCanvas, 0, 0, cw, ch);
@@ -2426,7 +2404,7 @@ async function initApp() {
         menuHoloTrail.shift();
       }
 
-      // Draw glowing comet trail behind the live showcase kart
+     
       if (menuHoloTrail.length > 2) {
         for (let i = 1; i < menuHoloTrail.length; i++) {
           const p0 = menuHoloTrail[i - 1];
@@ -2443,7 +2421,7 @@ async function initApp() {
         }
       }
 
-      // Draw pulsing radar ping & kart core
+
       const pulseR = 6.5 + Math.sin(elapsedTime * 7.5) * 2.5;
       menuShowcaseCtx.strokeStyle = st.isDrifting
         ? 'rgba(255, 190, 90, 0.75)'
@@ -2460,7 +2438,7 @@ async function initApp() {
     }
   }
 
-  // Main Menu Tab Switching (Play / Sectors / Leaderboard / Settings)
+ 
   const menuTabs = Array.from(document.querySelectorAll('.main-menu-tab'));
   const menuPanels = {
     play: document.getElementById('menu-panel-play'),
@@ -2499,7 +2477,7 @@ async function initApp() {
     });
   });
 
-  // Game Mode Selection Cards (Time Trial / Free Roam / AI Demo)
+
   const modeCards = Array.from(document.querySelectorAll('.menu-mode-card'));
   function setSelectedGameMode(mode) {
     selectedGameMode = mode;
@@ -2522,7 +2500,7 @@ async function initApp() {
     });
   });
 
-  // Track Sector Cards & Instant Practice Launch Buttons
+ 
   const sectorCards = Array.from(document.querySelectorAll('.menu-sector-card'));
   sectorCards.forEach((card) => {
     card.addEventListener('click', (e) => {
@@ -2546,7 +2524,7 @@ async function initApp() {
     });
   });
 
-  // Audio Settings Sliders & Test Drift Sound Button
+
   const sliderMasterVol = document.getElementById('slider-master-vol');
   const valMasterVol = document.getElementById('val-master-vol');
   if (sliderMasterVol) {
@@ -3046,7 +3024,7 @@ async function initApp() {
   function updateHUD(st, elapsedTime = 0.0) {
     updateMenuShowcaseBanner(st, elapsedTime);
     if (activeCameraMode !== 1 && activeCameraMode !== 2) return;
-    // 1:150 N-Scale Speed in km/h (calibrated so 0.204 m/s cruise = 75 km/h, 0.289 m/s boost = 106 km/h)
+    
     const absSpeed = Math.abs(st.speed);
     const scaleKmh = Math.round(absSpeed * 102.35 * 3.6);
 
@@ -3082,7 +3060,7 @@ async function initApp() {
       }
     }
 
-    // Light up 0..18 angled speed segments (white -> ice-cyan -> electric cyan)
+   
     const activeSegs =
       scaleKmh <= 0 ? 0 : Math.min(18, Math.max(1, Math.round((scaleKmh / 104.0) * 18)));
     if (activeSegs !== lastActiveSegs && speedoSegEls.length === 18) {
@@ -3104,7 +3082,7 @@ async function initApp() {
       }
     }
 
-    // Top-Right Lap Counter (LAP 1/3 or Free Roam) & Continuous Timer (MM:SS.CC with fixed-width digit spans)
+    
     const isPAutoMode = Boolean(st.autopilot && !st.victoryCruise);
     const lapDisplay = isPAutoMode
       ? 1
@@ -3131,7 +3109,7 @@ async function initApp() {
       const timerStr = formatLapTimerMMSSCC(displayTime);
       if (timerStr !== lastLapTimerStr) {
         lastLapTimerStr = timerStr;
-        // timerStr format: "MM:SS.CC" -> indices [0, 1, 3, 4, 6, 7]
+        
         const digitIndices = [0, 1, 3, 4, 6, 7];
         for (let d = 0; d < 6; d++) {
           const spanEl = lapDigitEls[d];
@@ -3155,9 +3133,7 @@ async function initApp() {
     drawMinimapRadar(st);
   }
 
-  // -------------------------------------------------------------------------
-  // URL QUERY PARAMETERS (?cam=1..4/6, ?sector=1..6, ?s=..., ?finish=1, ?dof=..., and ?screenshot=1)
-  // -------------------------------------------------------------------------
+
   if (urlParams.has('sector')) {
     const requestedSector = parseInt(urlParams.get('sector'), 10);
     if (requestedSector >= 1 && requestedSector <= 6) {
@@ -3251,9 +3227,7 @@ async function initApp() {
   const appInitTimestamp = performance.now();
   let screenshotFrameCounter = 0;
 
-  // -------------------------------------------------------------------------
-  // 7. WINDOW RESIZE & 60FPS ANIMATION LOOP
-  // -------------------------------------------------------------------------
+
   window.addEventListener('resize', () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -3271,25 +3245,24 @@ async function initApp() {
   const clock = new THREE.Clock();
   let currentFocusDistance = activeCameraMode === 7 ? 1.85 : activeCameraMode === 8 ? 0.42 : 0.12;
 
-  // Pre-allocated vectors & 3D probe points for zero-GC exact view-space DOF
-  // autofocus
+
   const _dofCamDir = new THREE.Vector3();
   const _dofVec = new THREE.Vector3();
   const _dofKartPos = new THREE.Vector3();
   const _dofNdc = new THREE.Vector3();
   const deskDofProbePoints = [
-    new THREE.Vector3(-0.16, 0.024, 0.23),     // G915 Keyboard front-center
-    new THREE.Vector3(-0.28, 0.024, 0.23),     // G915 Keyboard front-left
-    new THREE.Vector3(-0.02, 0.024, 0.23),     // G915 Keyboard front-right
-    new THREE.Vector3(-0.16, 0.028, 0.15),     // G915 Keyboard rear
-    new THREE.Vector3(0.325, 0.032, 0.135),    // Gaming Mouse top
-    new THREE.Vector3(0.24, 0.004, 0.24),      // Mousepad front-left corner
-    new THREE.Vector3(0.42, 0.004, 0.24),      // Mousepad front-right corner
-    new THREE.Vector3(-0.158, 0.068, -0.118),  // Ginger Cat figurine
-    new THREE.Vector3(-0.025, 0.105, -0.045),  // Fifine AM8 Microphone head
-    new THREE.Vector3(0.355, 0.125, -0.098),   // White Key-Light Lamp column
-    new THREE.Vector3(-0.34, 0.145, -0.045),   // BoYata Laptop Stand
-    new THREE.Vector3(-0.42, 0.045, 0.12),     // Stacked Art Books
+    new THREE.Vector3(-0.16, 0.024, 0.23),    
+    new THREE.Vector3(-0.28, 0.024, 0.23),   
+    new THREE.Vector3(-0.02, 0.024, 0.23),     
+    new THREE.Vector3(-0.16, 0.028, 0.15),    
+    new THREE.Vector3(0.325, 0.032, 0.135),    
+    new THREE.Vector3(0.24, 0.004, 0.24),     
+    new THREE.Vector3(0.42, 0.004, 0.24),      
+    new THREE.Vector3(-0.158, 0.068, -0.118), 
+    new THREE.Vector3(-0.025, 0.105, -0.045),  
+    new THREE.Vector3(0.355, 0.125, -0.098),   
+    new THREE.Vector3(-0.34, 0.145, -0.045),  
+    new THREE.Vector3(-0.42, 0.045, 0.12),     
   ];
 
   function computeExactViewDepth(worldPt) {
@@ -3310,10 +3283,10 @@ async function initApp() {
       }
     };
 
-    // 1. Test the kart itself
+
     testCandidate(kartWorldPt);
 
-    // 2. Test 360 points along the 3D coaster track spline
+   
     const samples = splineData.samples;
     for (let i = 0; i < samples.length; i += 2) {
       const p = samples[i].position;
@@ -3321,7 +3294,6 @@ async function initApp() {
       testCandidate(_dofKartPos);
     }
 
-    // 3. Test key surface points on the desk monuments
     for (let i = 0; i < deskDofProbePoints.length; i++) {
       testCandidate(deskDofProbePoints[i]);
     }
@@ -3335,34 +3307,28 @@ async function initApp() {
       (isScreenshotMode ? screenshotFrameCounter / 60 : clock.getElapsedTime()) +
       requestedTimeOffset;
 
-    // 0. Step Formula 1 5-Light Start Countdown if active
+    
     stepF1StartCountdown(isScreenshotMode ? 0.0 : dt);
 
-    // 1. Step 60FPS Rapier3D + Banked Coaster Spline Physics
+    
     const st = physics.stepPhysics(dt);
 
-    // 2. Sync 1:87 Micro-Kart Transform, Wheels, Helmeted Driver & Drift Sparks
+    
     microKart.kartRoot.position.copy(st.position);
     microKart.kartRoot.quaternion.copy(st.quaternion);
     microKart.updateWheels(dt, st.speed, st.steerAngle);
     microKart.updateKartVisuals(dt, st);
 
-    // 3. Update Warm Night-Time Lamp Key Lighting, Under-Track Orange/Purple/Blue LEDs & #1E6BFF Mic Aura
+    
     atmosphere.updateAtmosphere(elapsedTime, settings, renderer, bloomPass, scene, diorama);
     if (coaster.updateUnderTrackLed) {
       coaster.updateUnderTrackLed(elapsedTime, settings.trackGlowIntensity ?? 1.00);
     }
 
-    // 4. Update Camera (Chase / Visor POV / Diorama / Helicopter / Inspector / Course Pan / Room Panorama / Gemini 4 Dresser / Keyboard Heli)
+    
     updateCamera(dt, elapsedTime, st);
 
-    // 4b. Dynamically Autofocus Depth of Field (BokehPass)
-    // Uses exact view-space Z projection ((P - camera.position) ·
-    // cameraForward) so BokehPass's `rawFactor = focus + viewZ` is 0.0000 on
-    // the focused target even when off-center in the frame! By default
-    // (`!settings.dofFocusNearest`), Mode 3 and all racing/panoramic views lock
-    // focus directly onto the car; when `#chk-dof-nearest` is checked, locks
-    // onto whichever visible object in the frame is closest to the camera.
+
     camera.getWorldDirection(_dofCamDir);
     _dofKartPos.copy(st.position).addScaledVector(st.normal, 0.0030);
     const kartViewDepth = computeExactViewDepth(_dofKartPos);
@@ -3389,8 +3355,7 @@ async function initApp() {
     } else if (activeCameraMode === 2) {
       targetFocusDist = 0.042;
     } else {
-      // Modes 1, 3, 4, 6, 9: Lock Depth of Field directly onto the car's exact
-      // view-space depth!
+     
       targetFocusDist = safeKartDepth;
     }
     currentFocusDistance = isScreenshotMode ?
@@ -3421,7 +3386,7 @@ async function initApp() {
                          0.0042 * activeDofScale;
     }
 
-    // 5. Update WebAudio Synth & HUD
+ 
     audioSynth.update(st);
     updateHUD(st, elapsedTime);
 
@@ -3454,8 +3419,7 @@ async function initApp() {
         loadedGlbStatus.room;
       const elapsedMs = performance.now() - appInitTimestamp;
 
-      // In headless screenshot mode, let all 4 GLBs and web fonts finish
-      // loading before running heavy WebGL renders
+      
       if ((!allFourGlbsLoaded && elapsedMs < 15000) ||
           (!window.__deskRacerFontsReady && elapsedMs < 3500)) {
         requestAnimationFrame(animate);
@@ -3480,7 +3444,7 @@ async function initApp() {
       return;
     }
 
-    // 6. Render with ACES Filmic Tone Mapping + Zero-Geometry-Pass BokehPass + UnrealBloomPass
+   
     renderer.info.autoReset = false;
     renderer.info.reset();
     composer.render();
